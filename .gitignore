@@ -1,2 +1,3 @@
 data/raw/survey_responses.csv
 .ipynb_checkpoints/
+.venv/

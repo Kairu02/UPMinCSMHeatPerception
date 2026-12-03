@@ -4,4 +4,4 @@ matplotlib
 plotly
 nbformat>=4.2
 jupyter
-streamlit
+streamlit>=1.50
