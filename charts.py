@@ -6,7 +6,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 DATA_DIR = Path(__file__).parent / "data" / "clean"
-COLOR = "#2563A8"
+COLOR = "#e3614a"
 TARGET = 5
 FOCUS_ROOMS = [227, 222]
 FREQUENCY = {0: "Never", 1: "Rarely", 2: "Sometimes", 3: "Often", 4: "Always"}
@@ -118,7 +118,7 @@ def frequency_heatmap(floor="All"):
     columns = list(FREQUENCY.values()) + ["No answer"]
     grid = pd.crosstab(r["room"], r["answer"]).reindex(columns=columns, fill_value=0)
     grid.index = [label(i) for i in grid.index]
-    fig = px.imshow(grid, text_auto=True, aspect="auto", color_continuous_scale="Blues",
+    fig = px.imshow(grid, text_auto=True, aspect="auto", color_continuous_scale="OrRd",
                     labels={"x": "Frequency answer", "y": "", "color": "Respondents"},
                     title="Frequency of staying in each room")
     fig.update_layout(height=max(420, 24 * len(grid) + 140))
@@ -147,7 +147,13 @@ def comfort_distribution(rooms, title="Comfort ratings from respondents who stay
                  color_discrete_map=COMFORT_COLORS, category_orders={"rating": list(COMFORT.values())},
                  hover_data={"ratings": True}, labels={"percent": "Percent of ratings", "name": "", "rating": ""})
     fig.update_yaxes(categoryorder="array", categoryarray=[label(x) for x in rooms][::-1])
-    fig.update_layout(height=max(320, 30 * len(rooms) + 170), legend={"orientation": "h", "y": -0.3})
+    fig.update_layout(
+    height=max(420, 30 * len(rooms) + 230),
+    margin={"t": 70, "b": 130},
+    title={"y": 0.98, "yanchor": "top"},
+    legend={"orientation": "h", "yref": "container", "y": 0, "yanchor": "bottom",
+            "x": 0, "title": {"text": ""}},
+    )
     return fig
 
 

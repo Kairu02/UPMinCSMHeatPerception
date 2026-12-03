@@ -1,9 +1,14 @@
 """Streamlit site for the CSM classroom thermal comfort citizen science project."""
+from pathlib import Path
+
 import streamlit as st
 
 import charts as c
 
 st.set_page_config(page_title="CSM Classroom Heat and Comfort", layout="wide")
+
+# Survey invitation settings
+QR_PATH = Path(__file__).parent / "assets" / "qr_code.jpg"
 
 
 def show(fig):
@@ -14,13 +19,12 @@ def table(data, **kwargs):
     st.dataframe(data, width="stretch", **kwargs)
 
 
-def floor_filter():
-    return st.radio("Floor", ["All", "Ground", "Second"], horizontal=True)
+def floor_filter(key):
+    return st.radio("Floor", ["All", "Ground", "Second"], horizontal=True, key=key)
 
 
 def overview():
-    st.title("Classroom Heat and Student Comfort")
-    st.write("A citizen science project in the College of Science and Mathematics, UP Mindanao.")
+    st.header("Overview")
     a, b, d = st.columns(3)
     a.metric("Survey respondents", c.total_respondents())
     b.metric("Rooms in the survey", len(c.load("room_summary")))
@@ -32,11 +36,11 @@ def overview():
         "- Room 126, the chemistry lab, has the highest recorded heat index.\n"
         "- The data do not show a clear relationship between heat index and comfort."
     )
-    st.info("Use the sidebar to open each section. The results describe a small sample.")
+    st.info("Use the tabs above to open each section. The results describe a small sample.")
 
 
 def respondents():
-    st.title("1. Respondent Demographics")
+    st.header("1. Respondent Demographics")
     st.metric("Respondents", c.total_respondents())
     left, right = st.columns(2)
     with left:
@@ -49,7 +53,7 @@ def respondents():
 
 
 def utilization():
-    st.title("2. Classroom Utilization and Student Preferences")
+    st.header("2. Classroom Utilization and Student Preferences")
     left, right = st.columns(2)
     with left:
         show(c.vacant_chart())
@@ -57,7 +61,7 @@ def utilization():
     with right:
         show(c.mention_chart())
         st.caption("Taken from a free text question. Not all respondents gave a room number.")
-    floor = floor_filter()
+    floor = floor_filter("use_floor")
     show(c.usage_chart(floor))
     st.caption("A user is a respondent who answered Rarely, Sometimes, Often, or Always.")
     show(c.frequency_heatmap(floor))
@@ -67,10 +71,10 @@ def utilization():
 
 
 def comfort():
-    st.title("3. Perceived Thermal Comfort")
+    st.header("3. Perceived Thermal Comfort")
     st.write("Only ratings from respondents who reported staying in the room are included.")
-    floor = floor_filter()
-    minimum = st.slider("Minimum ratings per room", 1, 10, 5)
+    floor = floor_filter("comfort_floor")
+    minimum = st.slider("Minimum ratings per room", 1, 10, 5, key="comfort_min")
     summary = c.comfort_summary(minimum, floor)
     if summary.empty:
         st.warning("No rooms meet this minimum.")
@@ -81,8 +85,8 @@ def comfort():
     st.subheader("Compare two rooms")
     rooms = c.load("room_summary").query("comfort_n > 0")["room"].tolist()
     left, right = st.columns(2)
-    first = left.selectbox("First room", rooms, index=rooms.index(227), format_func=c.label)
-    second = right.selectbox("Second room", rooms, index=rooms.index(222), format_func=c.label)
+    first = left.selectbox("First room", rooms, index=rooms.index(227), format_func=c.label, key="first_room")
+    second = right.selectbox("Second room", rooms, index=rooms.index(222), format_func=c.label, key="second_room")
     if first == second:
         st.warning("Select two different rooms.")
         return
@@ -97,8 +101,8 @@ def comfort():
 
 
 def conditions():
-    st.title("4. Temperature, Relative Humidity, and Heat Index")
-    floor = floor_filter()
+    st.header("4. Temperature, Relative Humidity, and Heat Index")
+    floor = floor_filter("measure_floor")
     m = c.measurements(floor)
     top = m.loc[m["reported_heat_index_c"].idxmax()]
     a, b, d = st.columns(3)
@@ -121,8 +125,8 @@ def conditions():
 
 
 def relationship():
-    st.title("5. Thermal Conditions and Student Comfort")
-    minimum = st.slider("Minimum ratings per room", 1, 10, 5)
+    st.header("5. Thermal Conditions and Student Comfort")
+    minimum = st.slider("Minimum ratings per room", 1, 10, 5, key="relation_min")
     t = c.combined(minimum)
     if len(t) < 3:
         st.warning("At least 3 rooms are needed.")
@@ -154,7 +158,7 @@ def relationship():
 
 
 def data_methods():
-    st.title("Data and Methods")
+    st.header("Data and Methods")
     st.markdown(
         "- **Survey:** voluntary and convenience sampling of students.\n"
         "- **Measurements:** temperature and relative humidity using a digital thermo-hygrometer.\n"
@@ -170,7 +174,39 @@ def data_methods():
         st.download_button(f"{name}.csv", (c.DATA_DIR / f"{name}.csv").read_bytes(), f"{name}.csv", "text/csv")
 
 
-PAGES = {
+def sidebar():
+    with st.sidebar:
+        st.header("About the project")
+        st.write("A citizen science project for our Science, Technology and Society class "
+                 "in the College of Science and Mathematics (CSM), UP Mindanao.")
+        st.write("We study classroom heat index, perceived thermal comfort, and how students use "
+                 "CSM classrooms.")
+        with st.expander("Objectives"):
+            st.markdown(
+                "1. Engage student volunteers in documenting cooling facilities and monitoring classrooms.\n"
+                "2. Assess perceived comfort and classroom preferences.\n"
+                "3. Examine how heat index relates to comfort and classroom use.\n"
+                "4. Recommend improvements to classrooms and student spaces."
+            )
+        with st.expander("Research group"):
+            st.write("Tigoy, Tuando, Rosel, Banac, Bardoquillo, Sazon")
+        st.divider()
+        invitation()
+
+
+def invitation():
+    st.subheader("Want to be a citizen scientist?")
+    st.write("Contribute to this study by sharing your classroom experience. "
+             "Scan the QR code to answer our survey.")
+    if QR_PATH.exists():
+        st.image(str(QR_PATH), caption="Classroom Heat Perception Survey", width="stretch")
+    else:
+        st.info("QR code coming soon.")
+    st.caption("Participation is voluntary. Please read the consent statement in the form before answering. "
+               "New responses appear here only after the team updates the data.")
+
+
+TABS = {
     "Overview": overview,
     "1. Respondents": respondents,
     "2. Classroom use": utilization,
@@ -179,4 +215,10 @@ PAGES = {
     "5. Heat and comfort": relationship,
     "Data and methods": data_methods,
 }
-PAGES[st.sidebar.radio("Sections", list(PAGES))]()
+
+sidebar()
+st.title("Classroom Heat and Student Comfort")
+st.write("A citizen science project in the College of Science and Mathematics, UP Mindanao.")
+for tab, page in zip(st.tabs(list(TABS)), TABS.values()):
+    with tab:
+        page()
