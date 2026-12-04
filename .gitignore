@@ -1,4 +1,4 @@
 data/raw/survey_responses.csv
 .ipynb_checkpoints/
 .venv/
-__pycache__
+__pycache__/
