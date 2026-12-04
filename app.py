@@ -5,6 +5,8 @@ import streamlit as st
 
 import charts as c
 
+import sections as sec
+
 st.set_page_config(page_title="CSM Classroom Heat and Comfort", layout="wide")
 
 # Survey invitation settings
@@ -122,6 +124,7 @@ def conditions():
     table(m.drop(columns=["name"]), hide_index=True)
     st.caption("Measurement dates, times, and repeat readings are not recorded in this dataset. "
                "Differences between rooms may reflect when they were measured.")
+    sec.cooling(floor)
 
 
 def relationship():
@@ -207,12 +210,14 @@ def invitation():
 
 
 TABS = {
-    "Overview": overview,
+    "Overview": sec.overview,
     "1. Respondents": respondents,
     "2. Classroom use": utilization,
     "3. Perceived comfort": comfort,
     "4. Measured conditions": conditions,
     "5. Heat and comfort": relationship,
+    "Contribution": sec.contribution,
+    "Conclusions": sec.conclusions,
     "Data and methods": data_methods,
 }
 

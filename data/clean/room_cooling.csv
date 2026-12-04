@@ -1,0 +1,16 @@
+room,size_sqm,installed_aircon_hp,suggested_aircon_hp,difference_hp,compared_with_suggestion,sqm_per_installed_hp,floor
+105,37.44,2,2.0,0.0,Matches suggested,18.7,Ground
+112,35.36,2,2.0,0.0,Matches suggested,17.7,Ground
+118,37.44,2,2.0,0.0,Matches suggested,18.7,Ground
+119,43.2,2,2.5,-0.5,Below suggested,21.6,Ground
+120,43.2,2,2.5,-0.5,Below suggested,21.6,Ground
+121,37.44,2,2.0,0.0,Matches suggested,18.7,Ground
+122,35.36,2,2.0,0.0,Matches suggested,17.7,Ground
+204,92.48,2,3.0,-1.0,Below suggested,46.2,Second
+206,46.24,4,2.5,1.5,Above suggested,11.6,Second
+208,46.24,2,2.5,-0.5,Below suggested,23.1,Second
+221,38.4,2,2.0,0.0,Matches suggested,19.2,Second
+222,60.0,2,3.0,-1.0,Below suggested,30.0,Second
+224,38.4,2,2.0,0.0,Matches suggested,19.2,Second
+226,31.2,2,2.0,0.0,Matches suggested,15.6,Second
+227,94.72,6,3.0,3.0,Above suggested,15.8,Second
