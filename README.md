@@ -1,10 +1,8 @@
-![Alt text](assets\demonstration.gif)
-
 # UPMinCSMHeatPerception
 
 A citizen science project for our Science, Technology and Society class. We study classroom heat index, perceived thermal comfort, and classroom use in the College of Science and Mathematics (CSM), UP Mindanao.
 
-**Live site:** add your Streamlit link here
+**Live site:** (https://csmheatperception.streamlit.app)
 
 ## Objectives
 
