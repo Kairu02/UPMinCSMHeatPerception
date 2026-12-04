@@ -72,7 +72,6 @@ def year_chart():
 def program_chart():
     fig = bar(demographics("program_counts"), "program", "respondents",
               "Respondents by degree program", text="label")
-    fig.add_vline(x=TARGET, line_dash="dash", line_color="gray", annotation_text="Target: 5", annotation_position="bottom right")
     return fig
 
 
