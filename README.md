@@ -1,4 +1,4 @@
-![Alt text](assets\demonstration.gif)
+![App demonstration](assets/demonstration.gif)
 
 # UPMinCSMHeatPerception
 
